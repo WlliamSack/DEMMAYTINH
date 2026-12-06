@@ -1,0 +1,952 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>ĐEM MÁY TÍNH!</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-core: #05020f;
+      --accent-1: #ff1cf7;
+      --accent-2: #ff00aa;
+      --accent-3: #9900ff;
+      --spotlight-speed: 14s;
+      --grid-color: rgba(255, 28, 247, 0.34);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: var(--bg-core);
+      font-family: 'Be Vietnam Pro', 'Arial Black', 'Segoe UI', system-ui, sans-serif;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .stage {
+      position: relative;
+      width: 100%;
+      height: 100dvh;
+      min-height: 100vh;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--bg-core);
+      isolation: isolate;
+      cursor: pointer;
+    }
+
+    /* Dynamic radial club backdrop */
+    .backdrop {
+      position: absolute;
+      inset: -20%;
+      z-index: 0;
+      background:
+        radial-gradient(circle at 50% 45%, var(--accent-1) 0%, transparent 45%),
+        radial-gradient(circle at 20% 80%, var(--accent-3) 0%, transparent 42%),
+        radial-gradient(circle at 80% 20%, var(--accent-2) 0%, transparent 40%),
+        #05020f;
+      opacity: 0.36;
+      filter: blur(42px);
+      transition: background 0.45s ease, opacity 0.4s ease;
+      pointer-events: none;
+    }
+
+    .stage.theme-dem {
+      --accent-1: #ff1cf7;
+      --accent-2: #ff00aa;
+      --accent-3: #9900ff;
+      --grid-color: rgba(255, 28, 247, 0.38);
+    }
+
+    .stage.theme-may {
+      --accent-1: #00f5ff;
+      --accent-2: #00b7ff;
+      --accent-3: #0044ff;
+      --grid-color: rgba(0, 245, 255, 0.38);
+    }
+
+    .stage.theme-tinh {
+      --accent-1: #d4ff00;
+      --accent-2: #55ff00;
+      --accent-3: #00ffaa;
+      --grid-color: rgba(212, 255, 0, 0.38);
+    }
+
+    .stage.theme-finale {
+      --accent-1: #ff1cf7;
+      --accent-2: #00f5ff;
+      --accent-3: #d4ff00;
+      --spotlight-speed: 6.5s;
+      --grid-color: rgba(0, 245, 255, 0.42);
+    }
+
+    .stage.theme-finale .backdrop {
+      opacity: 0.46;
+      animation: discoBackdrop 2.4s linear infinite;
+    }
+
+    @keyframes discoBackdrop {
+      0% { filter: blur(42px) hue-rotate(0deg); }
+      100% { filter: blur(42px) hue-rotate(360deg); }
+    }
+
+    /* Rotating disco spotlight beams */
+    .spotlights {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 180vmax;
+      height: 180vmax;
+      transform: translate(-50%, -50%);
+      z-index: 1;
+      mix-blend-mode: screen;
+      opacity: 0.45;
+      pointer-events: none;
+      background:
+        conic-gradient(
+          from 0deg at 50% 50%,
+          transparent 0deg 18deg,
+          rgba(255, 28, 247, 0.35) 26deg,
+          transparent 36deg 78deg,
+          rgba(0, 245, 255, 0.35) 88deg,
+          transparent 98deg 145deg,
+          rgba(212, 255, 0, 0.32) 155deg,
+          transparent 166deg 215deg,
+          rgba(255, 0, 170, 0.35) 225deg,
+          transparent 236deg 288deg,
+          rgba(0, 183, 255, 0.35) 298deg,
+          transparent 310deg 360deg
+        );
+      animation: spinLights var(--spotlight-speed) linear infinite;
+    }
+
+    .spotlights::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        conic-gradient(
+          from 45deg at 50% 50%,
+          transparent 0deg 35deg,
+          rgba(0, 245, 255, 0.25) 45deg,
+          transparent 55deg 165deg,
+          rgba(255, 28, 247, 0.25) 175deg,
+          transparent 185deg 290deg,
+          rgba(212, 255, 0, 0.24) 300deg,
+          transparent 312deg 360deg
+        );
+      animation: spinLightsReverse calc(var(--spotlight-speed) * 1.35) linear infinite;
+    }
+
+    @keyframes spinLights {
+      from { transform: translate(-50%, -50%) rotate(0deg); }
+      to { transform: translate(-50%, -50%) rotate(360deg); }
+    }
+
+    @keyframes spinLightsReverse {
+      from { transform: rotate(360deg); }
+      to { transform: rotate(0deg); }
+    }
+
+    /* Perspective neon synthwave/disco floor grid */
+    .floor-wrap {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 36vh;
+      z-index: 2;
+      perspective: 420px;
+      overflow: hidden;
+      pointer-events: none;
+      mask-image: linear-gradient(to top, rgba(0, 0, 0, 0.95) 15%, transparent 100%);
+      -webkit-mask-image: linear-gradient(to top, rgba(0, 0, 0, 0.95) 15%, transparent 100%);
+    }
+
+    .floor-grid {
+      position: absolute;
+      inset: -40% -50% -20% -50%;
+      transform-origin: center bottom;
+      transform: rotateX(68deg);
+      background-image:
+        linear-gradient(to right, var(--grid-color) 2px, transparent 2px),
+        linear-gradient(to bottom, var(--grid-color) 2px, transparent 2px);
+      background-size: 64px 64px;
+      animation: gridPulse 1.4s linear infinite;
+      box-shadow: inset 0 0 80px rgba(0, 0, 0, 0.85);
+    }
+
+    @keyframes gridPulse {
+      0% { background-position: 0 0; opacity: 0.65; }
+      50% { opacity: 1; }
+      100% { background-position: 0 64px; opacity: 0.65; }
+    }
+
+    /* Spinning disco ball anchored at top center */
+    .disco-rig {
+      position: absolute;
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 4;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      pointer-events: none;
+    }
+
+    .disco-cord {
+      width: 3px;
+      height: clamp(14px, 3.2vh, 30px);
+      background: linear-gradient(to bottom, rgba(255, 255, 255, 0.15), rgba(255, 255, 255, 0.75));
+      box-shadow: 0 0 10px rgba(0, 245, 255, 0.6);
+    }
+
+    .disco-ball {
+      position: relative;
+      width: clamp(54px, 9vmin, 88px);
+      height: clamp(54px, 9vmin, 88px);
+      border-radius: 50%;
+      overflow: hidden;
+      border: 1.5px solid rgba(255, 255, 255, 0.55);
+      background:
+        radial-gradient(circle at 32% 28%, #ffffff 0%, #d8f8ff 18%, #7b6dff 48%, #221048 84%, #090318 100%);
+      box-shadow:
+        0 0 22px rgba(255, 28, 247, 0.65),
+        0 0 46px rgba(0, 245, 255, 0.45),
+        inset -10px -12px 18px rgba(0, 0, 0, 0.55);
+      animation: ballBob 2.2s ease-in-out infinite;
+    }
+
+    .disco-tiles {
+      position: absolute;
+      inset: -20%;
+      width: 220%;
+      height: 140%;
+      background-image:
+        repeating-linear-gradient(
+          90deg,
+          rgba(255, 255, 255, 0.55) 0 6px,
+          rgba(255, 28, 247, 0.35) 6px 12px,
+          rgba(0, 245, 255, 0.45) 12px 18px,
+          rgba(255, 255, 255, 0.15) 18px 24px
+        ),
+        repeating-linear-gradient(
+          0deg,
+          rgba(255, 255, 255, 0.38) 0 7px,
+          rgba(12, 6, 36, 0.55) 7px 9px
+        );
+      background-blend-mode: overlay;
+      border-radius: 50%;
+      animation: ballSpin 3.6s linear infinite;
+    }
+
+    .disco-glint {
+      position: absolute;
+      top: 14%;
+      left: 22%;
+      width: 22%;
+      height: 22%;
+      border-radius: 50%;
+      background: radial-gradient(circle, #ffffff 0%, rgba(255, 255, 255, 0) 70%);
+      filter: blur(1px);
+      animation: glintTwinkle 0.9s ease-in-out infinite alternate;
+    }
+
+    @keyframes ballSpin {
+      from { transform: translateX(0); }
+      to { transform: translateX(-48px); }
+    }
+
+    @keyframes ballBob {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(4px); }
+    }
+
+    @keyframes glintTwinkle {
+      0% { opacity: 0.5; transform: scale(0.85); }
+      100% { opacity: 1; transform: scale(1.25); }
+    }
+
+    /* Fullscreen FX canvas */
+    #fx {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 3;
+      pointer-events: none;
+    }
+
+    /* Shockwave ring on word slam */
+    .shockwave {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      border: 6px solid var(--accent-1);
+      box-shadow:
+        0 0 28px var(--accent-1),
+        inset 0 0 24px var(--accent-2);
+      transform: translate(-50%, -50%) scale(0.2);
+      opacity: 0;
+      z-index: 4;
+      pointer-events: none;
+    }
+
+    .shockwave.fire {
+      animation: shockwaveExpand 0.72s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes shockwaveExpand {
+      0% {
+        transform: translate(-50%, -50%) scale(0.2);
+        opacity: 0.95;
+        border-width: 10px;
+      }
+      100% {
+        transform: translate(-50%, -50%) scale(9.5);
+        opacity: 0;
+        border-width: 1px;
+      }
+    }
+
+    /* Subtle festive strobe flash overlay */
+    .strobe-flash {
+      position: absolute;
+      inset: 0;
+      z-index: 5;
+      background: radial-gradient(circle at center, rgba(255, 255, 255, 0.35), transparent 72%);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .strobe-flash.flash {
+      animation: quickFlash 0.32s ease-out forwards;
+    }
+
+    @keyframes quickFlash {
+      0% { opacity: 0.7; }
+      100% { opacity: 0; }
+    }
+
+    /* Word Container & Stage Shake */
+    .word-stage {
+      position: relative;
+      z-index: 6;
+      width: 100%;
+      padding: 0 4vw;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      pointer-events: none;
+    }
+
+    .stage.shake {
+      animation: stageShake 0.42s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+    }
+
+    @keyframes stageShake {
+      0%, 100% { transform: translate3d(0, 0, 0); }
+      15% { transform: translate3d(-10px, -6px, 0) rotate(-0.8deg); }
+      30% { transform: translate3d(10px, 5px, 0) rotate(0.8deg); }
+      45% { transform: translate3d(-8px, 6px, 0) rotate(-0.5deg); }
+      60% { transform: translate3d(7px, -5px, 0) rotate(0.5deg); }
+      75% { transform: translate3d(-4px, 3px, 0) rotate(-0.2deg); }
+    }
+
+    /* Single Giant Word */
+    .giant-word {
+      font-size: clamp(5.5rem, 25vw, 21rem);
+      font-weight: 900;
+      line-height: 1.02;
+      letter-spacing: -0.02em;
+      color: #ffffff;
+      text-transform: uppercase;
+      will-change: transform, opacity, filter;
+    }
+
+    .word-dem {
+      text-shadow:
+        0 0 12px #ffffff,
+        0 0 28px #ff1cf7,
+        0 0 60px #ff00aa,
+        0 0 110px #9900ff,
+        0 10px 28px rgba(0, 0, 0, 0.85);
+      filter: drop-shadow(0 0 28px rgba(255, 28, 247, 0.85));
+      animation: enterDem 0.65s cubic-bezier(0.22, 1.35, 0.36, 1) forwards, neonPulse 0.9s ease-in-out infinite alternate;
+    }
+
+    .word-may {
+      text-shadow:
+        0 0 12px #ffffff,
+        0 0 28px #00f5ff,
+        0 0 60px #00b7ff,
+        0 0 110px #0044ff,
+        0 10px 28px rgba(0, 0, 0, 0.85);
+      filter: drop-shadow(0 0 28px rgba(0, 245, 255, 0.85));
+      animation: enterMay 0.62s cubic-bezier(0.18, 1.32, 0.32, 1) forwards, neonPulse 0.85s ease-in-out infinite alternate;
+    }
+
+    .word-tinh {
+      text-shadow:
+        0 0 12px #ffffff,
+        0 0 28px #d4ff00,
+        0 0 60px #55ff00,
+        0 0 110px #00ffaa,
+        0 10px 28px rgba(0, 0, 0, 0.85);
+      filter: drop-shadow(0 0 28px rgba(212, 255, 0, 0.85));
+      animation: enterTinh 0.66s cubic-bezier(0.2, 1.35, 0.34, 1) forwards, neonPulse 0.8s ease-in-out infinite alternate;
+    }
+
+    @keyframes enterDem {
+      0% { opacity: 0; transform: scale(0.18) rotate(-8deg); }
+      65% { opacity: 1; transform: scale(1.12) rotate(2deg); }
+      100% { opacity: 1; transform: scale(1) rotate(0deg); }
+    }
+
+    @keyframes enterMay {
+      0% { opacity: 0; transform: scale(2.4) translateY(-20px); filter: blur(12px); }
+      70% { opacity: 1; transform: scale(0.94) translateY(4px); filter: blur(0); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    @keyframes enterTinh {
+      0% { opacity: 0; transform: translateY(120px) scale(0.35) rotate(12deg); }
+      65% { opacity: 1; transform: translateY(-10px) scale(1.1) rotate(-3deg); }
+      100% { opacity: 1; transform: translateY(0) scale(1) rotate(0deg); }
+    }
+
+    @keyframes neonPulse {
+      0% { filter: brightness(1); }
+      100% { filter: brightness(1.18); }
+    }
+
+    /* Finale Multi-Word Lockup */
+    .finale-lockup {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: clamp(0.45rem, 2.6vw, 2.4rem);
+      max-width: 96vw;
+      animation: finalePop 0.68s cubic-bezier(0.2, 1.3, 0.35, 1) forwards;
+    }
+
+    .finale-lockup.tap-bump {
+      animation: tapBump 0.32s cubic-bezier(0.22, 1.4, 0.36, 1);
+    }
+
+    @keyframes finalePop {
+      0% { opacity: 0; transform: scale(0.35); }
+      65% { opacity: 1; transform: scale(1.07); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+
+    @keyframes tapBump {
+      0% { transform: scale(1); }
+      45% { transform: scale(1.08) rotate(-1deg); }
+      100% { transform: scale(1) rotate(0deg); }
+    }
+
+    .finale-word {
+      display: inline-block;
+      font-size: clamp(3.35rem, 11.5vw, 9.5rem);
+      font-weight: 900;
+      line-height: 1.05;
+      letter-spacing: -0.02em;
+      color: #ffffff;
+      text-transform: uppercase;
+      will-change: transform, filter;
+    }
+
+    .fw-dem {
+      text-shadow:
+        0 0 10px #ffffff,
+        0 0 24px #ff1cf7,
+        0 0 54px #ff00aa,
+        0 0 95px #9900ff,
+        0 8px 22px rgba(0, 0, 0, 0.85);
+      animation:
+        discoBounce 1.15s ease-in-out infinite,
+        neonFlicker 2.8s linear infinite;
+    }
+
+    .fw-may {
+      text-shadow:
+        0 0 10px #ffffff,
+        0 0 24px #00f5ff,
+        0 0 54px #00b7ff,
+        0 0 95px #0055ff,
+        0 8px 22px rgba(0, 0, 0, 0.85);
+      animation:
+        discoBounce 1.15s ease-in-out 0.16s infinite,
+        neonFlicker 3.1s linear 0.4s infinite;
+    }
+
+    .fw-tinh {
+      text-shadow:
+        0 0 10px #ffffff,
+        0 0 24px #ffe600,
+        0 0 54px #a8ff00,
+        0 0 95px #00ff99,
+        0 8px 22px rgba(0, 0, 0, 0.85);
+      animation:
+        discoBounce 1.15s ease-in-out 0.32s infinite,
+        neonFlicker 2.5s linear 0.8s infinite;
+    }
+
+    @keyframes discoBounce {
+      0%, 100% { transform: translateY(0) scale(1); }
+      50% { transform: translateY(-10px) scale(1.045); }
+    }
+
+    @keyframes neonFlicker {
+      0%, 19%, 21%, 23%, 25%, 54%, 56%, 100% { opacity: 1; }
+      20%, 24%, 55% { opacity: 0.84; }
+    }
+
+    /* Replay Button */
+    .replay-btn {
+      position: fixed;
+      bottom: clamp(20px, 5vh, 44px);
+      left: 50%;
+      transform: translateX(-50%) translateY(16px) scale(0.92);
+      z-index: 10;
+      padding: 0.85rem 1.85rem;
+      border-radius: 999px;
+      border: 2px solid rgba(255, 255, 255, 0.85);
+      background: rgba(11, 5, 28, 0.72);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: clamp(1rem, 2.4vw, 1.15rem);
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      opacity: 0;
+      pointer-events: none;
+      box-shadow:
+        0 0 18px rgba(255, 28, 247, 0.65),
+        0 0 36px rgba(0, 245, 255, 0.45),
+        inset 0 0 14px rgba(255, 255, 255, 0.2);
+      transition: opacity 0.45s ease, transform 0.45s cubic-bezier(0.22, 1.25, 0.36, 1), box-shadow 0.25s ease;
+    }
+
+    .replay-btn.visible {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateX(-50%) translateY(0) scale(1);
+    }
+
+    .replay-btn:hover {
+      transform: translateX(-50%) translateY(-2px) scale(1.06);
+      box-shadow:
+        0 0 24px rgba(255, 28, 247, 0.9),
+        0 0 48px rgba(0, 245, 255, 0.75),
+        inset 0 0 18px rgba(255, 255, 255, 0.35);
+    }
+
+    .replay-btn:active {
+      transform: translateX(-50%) translateY(1px) scale(0.97);
+    }
+
+    /* Mobile portrait tuning so ĐEM MÁY TÍNH stays massive & balanced */
+    @media (max-width: 560px) {
+      .finale-lockup {
+        flex-direction: column;
+        gap: 0.35rem;
+      }
+      .finale-word {
+        font-size: clamp(3.6rem, 20vw, 5.4rem);
+      }
+    }
+
+    /* Reduced motion accessibility */
+    @media (prefers-reduced-motion: reduce) {
+      .spotlights,
+      .spotlights::after,
+      .floor-grid,
+      .disco-ball,
+      .disco-tiles,
+      .disco-glint,
+      .stage.theme-finale .backdrop,
+      .fw-dem,
+      .fw-may,
+      .fw-tinh,
+      .word-dem,
+      .word-may,
+      .word-tinh {
+        animation: none !important;
+      }
+      .stage.shake {
+        animation: none !important;
+      }
+      .shockwave.fire,
+      .strobe-flash.flash {
+        animation: none !important;
+        opacity: 0 !important;
+      }
+      .finale-lockup {
+        animation: none !important;
+        opacity: 1;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="stage theme-dem" id="stage" aria-live="polite">
+    <div class="backdrop"></div>
+    <div class="spotlights"></div>
+
+    <div class="disco-rig" aria-hidden="true">
+      <div class="disco-cord"></div>
+      <div class="disco-ball">
+        <div class="disco-tiles"></div>
+        <div class="disco-glint"></div>
+      </div>
+    </div>
+
+    <div class="floor-wrap" aria-hidden="true">
+      <div class="floor-grid"></div>
+    </div>
+
+    <canvas id="fx"></canvas>
+    <div class="shockwave" id="shockwave" aria-hidden="true"></div>
+    <div class="strobe-flash" id="strobeFlash" aria-hidden="true"></div>
+
+    <div class="word-stage" id="wordStage"></div>
+
+    <button class="replay-btn" id="replayBtn" type="button" aria-label="Phát lại">↻ Phát lại</button>
+  </main>
+
+  <script>
+    (function () {
+      const stage = document.getElementById('stage');
+      const wordStage = document.getElementById('wordStage');
+      const shockwave = document.getElementById('shockwave');
+      const strobeFlash = document.getElementById('strobeFlash');
+      const replayBtn = document.getElementById('replayBtn');
+      const canvas = document.getElementById('fx');
+      const ctx = canvas.getContext('2d');
+
+      const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      let width = 0;
+      let height = 0;
+      let dpr = 1;
+
+      const ambientDots = [];
+      const particles = [];
+      const timers = [];
+      let isFinale = false;
+      let finaleLockupEl = null;
+
+      const PALETTES = {
+        dem: ['#ff1cf7', '#ff00aa', '#c44dff', '#ffffff'],
+        may: ['#00f5ff', '#00b7ff', '#4d79ff', '#ffffff'],
+        tinh: ['#d4ff00', '#55ff00', '#00ffaa', '#ffffff'],
+        finale: ['#ff1cf7', '#00f5ff', '#d4ff00', '#ff6b00', '#ffffff', '#b84dff']
+      };
+
+      function resizeCanvas() {
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        width = window.innerWidth;
+        height = window.innerHeight;
+        canvas.width = Math.floor(width * dpr);
+        canvas.height = Math.floor(height * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      function initAmbient() {
+        ambientDots.length = 0;
+        const count = reducedMotion ? 18 : 42;
+        const colors = PALETTES.finale;
+        for (let i = 0; i < count; i++) {
+          ambientDots.push({
+            x: Math.random() * width,
+            y: Math.random() * height,
+            r: 1.5 + Math.random() * 3.2,
+            vx: (Math.random() - 0.5) * 0.45,
+            vy: -0.25 - Math.random() * 0.55,
+            alpha: 0.25 + Math.random() * 0.6,
+            phase: Math.random() * Math.PI * 2,
+            color: colors[i % colors.length]
+          });
+        }
+      }
+
+      function burst(x, y, colors, count) {
+        if (reducedMotion) return;
+        const total = count || 56;
+        for (let i = 0; i < total; i++) {
+          const angle = Math.random() * Math.PI * 2;
+          const speed = 3.5 + Math.random() * 11.5;
+          const isRibbon = Math.random() > 0.38;
+          particles.push({
+            x,
+            y,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed - 2.2,
+            gravity: isRibbon ? 0.16 : 0.22,
+            drag: 0.975,
+            size: isRibbon ? 5 + Math.random() * 6 : 2.5 + Math.random() * 3.5,
+            aspect: isRibbon ? 0.45 : 1,
+            rotation: Math.random() * Math.PI * 2,
+            vRot: (Math.random() - 0.5) * 0.24,
+            alpha: 1,
+            decay: 0.011 + Math.random() * 0.013,
+            color: colors[Math.floor(Math.random() * colors.length)],
+            isStar: !isRibbon && Math.random() > 0.5
+          });
+        }
+      }
+
+      function drawStar(cx, cy, radius) {
+        ctx.beginPath();
+        for (let i = 0; i < 4; i++) {
+          const a = (i * Math.PI) / 2;
+          ctx.moveTo(cx, cy);
+          ctx.lineTo(cx + Math.cos(a) * radius * 2.2, cy + Math.sin(a) * radius * 2.2);
+        }
+        ctx.strokeStyle = ctx.fillStyle;
+        ctx.lineWidth = 1.6;
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(cx, cy, radius * 0.7, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      function tick() {
+        ctx.clearRect(0, 0, width, height);
+
+        // Ambient floating disco bokeh
+        for (let i = 0; i < ambientDots.length; i++) {
+          const d = ambientDots[i];
+          d.x += d.vx;
+          d.y += d.vy;
+          d.phase += 0.04;
+          if (d.y < -12) {
+            d.y = height + 12;
+            d.x = Math.random() * width;
+          }
+          if (d.x < -12) d.x = width + 12;
+          if (d.x > width + 12) d.x = -12;
+
+          const twinkle = 0.55 + 0.45 * Math.sin(d.phase);
+          ctx.save();
+          ctx.globalAlpha = d.alpha * twinkle;
+          ctx.fillStyle = d.color;
+          ctx.shadowColor = d.color;
+          ctx.shadowBlur = 10;
+          ctx.beginPath();
+          ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // Burst confetti & sparks
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const p = particles[i];
+          p.vx *= p.drag;
+          p.vy = p.vy * p.drag + p.gravity;
+          p.x += p.vx;
+          p.y += p.vy;
+          p.rotation += p.vRot;
+          p.alpha -= p.decay;
+
+          if (p.alpha <= 0.02 || p.y > height + 40) {
+            particles.splice(i, 1);
+            continue;
+          }
+
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, p.alpha);
+          ctx.fillStyle = p.color;
+          ctx.shadowColor = p.color;
+          ctx.shadowBlur = 12;
+
+          if (p.isStar) {
+            drawStar(p.x, p.y, p.size * 0.8);
+          } else {
+            ctx.translate(p.x, p.y);
+            ctx.rotate(p.rotation);
+            ctx.fillRect(-p.size / 2, -(p.size * p.aspect) / 2, p.size, p.size * p.aspect);
+          }
+          ctx.restore();
+        }
+
+        requestAnimationFrame(tick);
+      }
+
+      function triggerShockwave() {
+        shockwave.classList.remove('fire');
+        void shockwave.offsetWidth;
+        shockwave.classList.add('fire');
+      }
+
+      function triggerFlash() {
+        strobeFlash.classList.remove('flash');
+        void strobeFlash.offsetWidth;
+        strobeFlash.classList.add('flash');
+      }
+
+      function triggerShake() {
+        if (reducedMotion) return;
+        stage.classList.remove('shake');
+        void stage.offsetWidth;
+        stage.classList.add('shake');
+      }
+
+      function setTheme(themeClass) {
+        stage.classList.remove('theme-dem', 'theme-may', 'theme-tinh', 'theme-finale');
+        stage.classList.add(themeClass);
+      }
+
+      function showSingleWord(text, wordClass, themeClass, palette, withShake) {
+        isFinale = false;
+        finaleLockupEl = null;
+        setTheme(themeClass);
+
+        const el = document.createElement('div');
+        el.className = 'giant-word ' + wordClass;
+        el.textContent = text;
+        wordStage.replaceChildren(el);
+
+        triggerShockwave();
+        triggerFlash();
+        if (withShake) triggerShake();
+        burst(width * 0.5, height * 0.5, palette, 64);
+      }
+
+      function showFinale() {
+        isFinale = true;
+        setTheme('theme-finale');
+
+        const lockup = document.createElement('div');
+        lockup.className = 'finale-lockup';
+
+        const words = [
+          { text: 'ĐEM', cls: 'fw-dem' },
+          { text: 'MÁY', cls: 'fw-may' },
+          { text: 'TÍNH', cls: 'fw-tinh' }
+        ];
+
+        words.forEach((item) => {
+          const span = document.createElement('span');
+          span.className = 'finale-word ' + item.cls;
+          span.textContent = item.text;
+          lockup.appendChild(span);
+        });
+
+        finaleLockupEl = lockup;
+        wordStage.replaceChildren(lockup);
+
+        triggerShockwave();
+        triggerFlash();
+        triggerShake();
+
+        // Staggered celebratory fireworks
+        burst(width * 0.5, height * 0.48, PALETTES.finale, 86);
+        timers.push(setTimeout(() => burst(width * 0.24, height * 0.42, PALETTES.dem, 52), 200));
+        timers.push(setTimeout(() => burst(width * 0.76, height * 0.42, PALETTES.may, 52), 360));
+        timers.push(setTimeout(() => burst(width * 0.5, height * 0.3, PALETTES.tinh, 48), 580));
+
+        // Periodic gentle sparkle bursts while viewing finale
+        const periodicPulse = () => {
+          if (!isFinale) return;
+          const rx = width * (0.18 + Math.random() * 0.64);
+          const ry = height * (0.22 + Math.random() * 0.45);
+          burst(rx, ry, PALETTES.finale, 26);
+          timers.push(setTimeout(periodicPulse, 1800));
+        };
+        timers.push(setTimeout(periodicPulse, 1900));
+      }
+
+      function clearAllTimers() {
+        while (timers.length > 0) {
+          clearTimeout(timers.pop());
+        }
+      }
+
+      function playSequence() {
+        clearAllTimers();
+        particles.length = 0;
+        isFinale = false;
+        finaleLockupEl = null;
+        replayBtn.classList.remove('visible');
+
+        // t = 0ms: ĐEM
+        showSingleWord('ĐEM', 'word-dem', 'theme-dem', PALETTES.dem, false);
+
+        // t = 1100ms: MÁY
+        timers.push(setTimeout(() => {
+          showSingleWord('MÁY', 'word-may', 'theme-may', PALETTES.may, true);
+        }, 1100));
+
+        // t = 2200ms: TÍNH
+        timers.push(setTimeout(() => {
+          showSingleWord('TÍNH', 'word-tinh', 'theme-tinh', PALETTES.tinh, true);
+        }, 2200));
+
+        // t = 3350ms: ĐEM MÁY TÍNH
+        timers.push(setTimeout(() => {
+          showFinale();
+        }, 3350));
+
+        // t = 4000ms: Show Replay button
+        timers.push(setTimeout(() => {
+          replayBtn.classList.add('visible');
+        }, 4000));
+      }
+
+      // Interactive tap/click bursts during finale
+      stage.addEventListener('click', (e) => {
+        if (!isFinale) return;
+        const x = e.clientX || width * 0.5;
+        const y = e.clientY || height * 0.5;
+        burst(x, y, PALETTES.finale, 48);
+        triggerFlash();
+        if (finaleLockupEl && !reducedMotion) {
+          finaleLockupEl.classList.remove('tap-bump');
+          void finaleLockupEl.offsetWidth;
+          finaleLockupEl.classList.add('tap-bump');
+        }
+      });
+
+      replayBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        playSequence();
+      });
+
+      window.addEventListener('resize', () => {
+        resizeCanvas();
+        if (ambientDots.length === 0) initAmbient();
+      });
+
+      // Initialize & auto-play immediately
+      resizeCanvas();
+      initAmbient();
+      requestAnimationFrame(tick);
+      playSequence();
+    })();
+  </script>
+</body>
+</html>
